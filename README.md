@@ -2,6 +2,8 @@
 
 A **Frutiger Aero & colorful Apple iMac bubble-inspired MP3 player** for Windows, sculpted in the silhouette of a chubby catbat (aka a "hushbat" in the Liliverse) with a floating golden halo and sparkly bat wings.
 
+See how a song would sound "slowed + reverb"ed! Organize your songs by folders (good for iPod users). Immerse yourself in the sounds of "at a party but stuck in the bathroom" by combining a dance beat with Another Room turned all the way up. It has very few features, but that's the beauty -- whimsical and only as many buttons as it needs to be engaging to use.
+
 
 ![Aero Cat Player Preview](aero-cat-player-preview.png)
 
