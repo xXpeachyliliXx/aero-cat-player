@@ -1,0 +1,47 @@
+{
+  "rootName": "Aero Sanctuary",
+  "tracks": [
+    {
+      "relPath": "Aero Sanctuary/01 - Halo Drift.mp3",
+      "url": "sample-music/Aero%20Sanctuary/01%20-%20Halo%20Drift.mp3",
+      "sizeBytes": 298206,
+      "durationHint": 18
+    },
+    {
+      "relPath": "Aero Sanctuary/Crystal Lagoon/01 - Glass Dolphins.mp3",
+      "url": "sample-music/Aero%20Sanctuary/Crystal%20Lagoon/01%20-%20Glass%20Dolphins.mp3",
+      "sizeBytes": 286481,
+      "durationHint": 17
+    },
+    {
+      "relPath": "Aero Sanctuary/Crystal Lagoon/02 - Mint Horizon.mp3",
+      "url": "sample-music/Aero%20Sanctuary/Crystal%20Lagoon/02%20-%20Mint%20Horizon.mp3",
+      "sizeBytes": 270076,
+      "durationHint": 16
+    },
+    {
+      "relPath": "Aero Sanctuary/Crystal Lagoon/Deep Reef/01 - Bioluminescent Purr.mp3",
+      "url": "sample-music/Aero%20Sanctuary/Crystal%20Lagoon/Deep%20Reef/01%20-%20Bioluminescent%20Purr.mp3",
+      "sizeBytes": 320704,
+      "durationHint": 19
+    },
+    {
+      "relPath": "Aero Sanctuary/iMac Candy Dreams/01 - Bondi Blue Breeze.mp3",
+      "url": "sample-music/Aero%20Sanctuary/iMac%20Candy%20Dreams/01%20-%20Bondi%20Blue%20Breeze.mp3",
+      "sizeBytes": 273113,
+      "durationHint": 16
+    },
+    {
+      "relPath": "Aero Sanctuary/iMac Candy Dreams/02 - Grape Bubblegum.mp3",
+      "url": "sample-music/Aero%20Sanctuary/iMac%20Candy%20Dreams/02%20-%20Grape%20Bubblegum.mp3",
+      "sizeBytes": 272240,
+      "durationHint": 16
+    },
+    {
+      "relPath": "Aero Sanctuary/Twilight Wings/01 - Velvet Starlight.mp3",
+      "url": "sample-music/Aero%20Sanctuary/Twilight%20Wings/01%20-%20Velvet%20Starlight.mp3",
+      "sizeBytes": 306577,
+      "durationHint": 18
+    }
+  ]
+}

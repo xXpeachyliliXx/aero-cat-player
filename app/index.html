@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroCat MP3 Player</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="shell-pearl stage-aero">
+  <!-- Ambient Desktop Preview Stage (hidden automatically in frameless transparent Windows Electron mode) -->
+  <div id="preview-backdrop" aria-hidden="true">
+    <div class="aero-aurora aurora-1"></div>
+    <div class="aero-aurora aurora-2"></div>
+    <div class="aero-horizon"></div>
+    <div class="stage-bubble b1"></div>
+    <div class="stage-bubble b2"></div>
+    <div class="stage-bubble b3"></div>
+    <div class="stage-bubble b4"></div>
+    <div class="stage-bubble b5"></div>
+  </div>
+
+  <!-- Preview-only subtle top bar for switching backdrop & shell preview or viewing Windows instructions -->
+  <div id="preview-toolbar" class="preview-only">
+    <div class="preview-brand">
+      <span class="brand-gem"></span>
+      <span>AeroCat MP3</span>
+      <span class="brand-tag">Windows Desktop + Live Preview</span>
+    </div>
+    <div class="preview-controls">
+      <label class="preview-pill" title="Switch cat shell material between glossy off-white plastic and translucent iMac/Aero bubble plastic">
+        <span>Shell:</span>
+        <select id="shell-select" aria-label="Player shell finish">
+          <option value="shell-pearl" selected>Off-White Gloss Plastic</option>
+          <option value="shell-bubble">Clear Aero Bubble</option>
+          <option value="shell-bondi">Bondi Blue iMac</option>
+          <option value="shell-grape">Grape Berry iMac</option>
+          <option value="shell-mint">Lime Mint iMac</option>
+        </select>
+      </label>
+      <label class="preview-pill" title="Change preview desktop wallpaper behind the transparent player">
+        <span>Backdrop:</span>
+        <select id="backdrop-select" aria-label="Preview backdrop">
+          <option value="stage-aero" selected>Frutiger Aero Sky</option>
+          <option value="stage-dark">Obsidian Studio</option>
+          <option value="stage-aurora">Vista Aurora</option>
+          <option value="stage-grid">Alpha Checkerboard</option>
+        </select>
+      </label>
+      <button id="btn-win-help" class="preview-pill preview-btn" type="button" title="How to run natively on Windows">
+        Windows App Guide
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Shaped Player Assembly -->
+  <main id="viewport-center">
+    <div id="player-assembly" class="deck-open">
+
+      <!-- ================= CAT PLAYER SILHOUETTE (FRONT LAYER) ================= -->
+      <div id="cat-unit" class="interactive-surface">
+
+        <!-- Subtle floating desktop window micro-controls (Electron frameless desktop mode) -->
+        <div id="window-micro-controls" class="electron-only" title="Window Controls">
+          <button id="btn-shell-cycle" class="micro-btn" type="button" title="Cycle Shell Finish (Off-White Gloss / Translucent Bubble)">
+            <svg viewBox="0 0 16 16" width="10" height="10"><path d="M8 1.5C8 1.5 13 6.6 13 10a5 5 0 0 1-10 0C3 6.6 8 1.5 8 1.5Z" fill="currentColor"/></svg>
+          </button>
+          <button id="btn-win-pin" class="micro-btn" type="button" title="Always on Top">
+            <svg viewBox="0 0 16 16" width="10" height="10"><path d="M9.8 2.2 13.8 6.2 12.4 7.6 11.2 6.8 8.4 9.6 9 11.8 7.6 13.2 5.2 10.8 2.2 13.8 1.4 13 4.4 10 2 7.6 3.4 6.2 5.6 6.8 8.4 4 7.6 2.8Z" fill="currentColor"/></svg>
+          </button>
+          <button id="btn-win-min" class="micro-btn" type="button" title="Minimize">
+            <svg viewBox="0 0 16 16" width="10" height="10"><rect x="3" y="7.2" width="10" height="2" rx="1" fill="currentColor"/></svg>
+          </button>
+          <button id="btn-win-close" class="micro-btn micro-close" type="button" title="Quit AeroCat">
+            <svg viewBox="0 0 16 16" width="10" height="10"><path d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <!-- Sculpted Pusheen-like Angel/Bat Cat SVG -->
+        <svg id="cat-svg" viewBox="0 0 575 495" width="575" height="495" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Soft ambient drop shadow for the sculpted cat -->
+            <filter id="cat-drop-shadow" x="-12%" y="-12%" width="126%" height="128%">
+              <feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#19214a" flood-opacity="0.34" />
+            </filter>
+
+            <filter id="halo-glow" x="-35%" y="-60%" width="170%" height="220%">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="soft-gloss-blur" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="6.5" />
+            </filter>
+
+            <filter id="crisp-gloss-blur" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="1.8" />
+            </filter>
+
+            <!-- Golden Halo 3D Metallic Candy Gradient -->
+            <linearGradient id="halo-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff8bf" />
+              <stop offset="28%" stop-color="#ffd54a" />
+              <stop offset="62%" stop-color="#f39c12" />
+              <stop offset="88%" stop-color="#b36100" />
+              <stop offset="100%" stop-color="#ffd966" />
+            </linearGradient>
+
+            <linearGradient id="halo-inner-rim" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#fffbe0" />
+              <stop offset="50%" stop-color="#c97206" />
+              <stop offset="100%" stop-color="#7c3f00" />
+            </linearGradient>
+
+            <!-- Bat Wing Cosmic Violet/Iridescent Gradients -->
+            <linearGradient id="wing-membrane-grad" x1="20%" y1="0%" x2="80%" y2="100%">
+              <stop offset="0%" stop-color="#2c1b57" />
+              <stop offset="48%" stop-color="#5d3ea8" />
+              <stop offset="85%" stop-color="#8b6be8" />
+              <stop offset="100%" stop-color="#bfa8ff" />
+            </linearGradient>
+
+            <linearGradient id="wing-rim-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="45%" stop-color="#d8cbff" />
+              <stop offset="100%" stop-color="#8565db" />
+            </linearGradient>
+
+            <!-- Dynamic Cat Shell Body Gradients (CSS custom-property driven for Shell Finish switcher!) -->
+            <radialGradient id="cat-body-grad" cx="46%" cy="24%" r="74%" fx="42%" fy="16%">
+              <stop offset="0%" style="stop-color: var(--body-stop-0); stop-opacity: var(--body-alpha-top)" />
+              <stop offset="52%" style="stop-color: var(--body-stop-1); stop-opacity: var(--body-alpha-mid)" />
+              <stop offset="84%" style="stop-color: var(--body-stop-2); stop-opacity: var(--body-alpha-bot)" />
+              <stop offset="100%" style="stop-color: var(--body-stop-3); stop-opacity: var(--body-alpha-edge)" />
+            </radialGradient>
+
+            <!-- Iridescent Pearlescent Sheen Overlay on Plastic Shell -->
+            <linearGradient id="cat-iridescent-sheen" x1="8%" y1="12%" x2="92%" y2="90%">
+              <stop offset="0%" stop-color="#b5ecff" stop-opacity="0.32" />
+              <stop offset="32%" stop-color="#ffffff" stop-opacity="0.06" />
+              <stop offset="68%" stop-color="#ffd0f0" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="#b8b5ff" stop-opacity="0.38" />
+            </linearGradient>
+
+            <linearGradient id="cat-rim-stroke" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+              <stop offset="55%" stop-color="#eef2ff" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#b8c3ec" stop-opacity="0.92" />
+            </linearGradient>
+
+            <!-- Inner Pink Ears -->
+            <linearGradient id="ear-pink-grad" x1="30%" y1="5%" x2="70%" y2="95%">
+              <stop offset="0%" stop-color="#ffd8ea" />
+              <stop offset="52%" stop-color="#ff9ec7" />
+              <stop offset="100%" stop-color="#ea73a8" />
+            </linearGradient>
+
+            <!-- Recessed Bezel Around the Belly Bubble Screen -->
+            <linearGradient id="screen-bezel-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#c3cef2" stop-opacity="0.72" />
+              <stop offset="45%" stop-color="#eef3ff" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95" />
+            </linearGradient>
+
+            <!-- Clip path for cat body internal gloss highlights -->
+            <clipPath id="cat-body-clip">
+              <path d="M 300 94
+                       C 272 93, 250 97, 236 82
+                       C 218 60, 202 46, 186 48
+                       C 168 50, 152 78, 142 114
+                       C 106 148, 78 212, 76 296
+                       C 74 374, 98 424, 150 442
+                       C 154 464, 170 474, 188 474
+                       C 206 474, 218 462, 224 448
+                       C 262 451, 338 451, 376 448
+                       C 382 462, 394 474, 412 474
+                       C 430 474, 446 464, 450 442
+                       C 502 424, 526 374, 524 296
+                       C 522 212, 494 148, 458 114
+                       C 448 78, 432 50, 414 48
+                       C 398 46, 382 60, 364 82
+                       C 350 97, 328 93, 300 94 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- 1. BAT WINGS (Left & Right) -->
+          <g id="bat-wings-layer" filter="url(#cat-drop-shadow)">
+            <!-- Left Bat Wing -->
+            <g class="bat-wing wing-left">
+              <path d="M 146 136
+                       C 112 104, 58 98, 14 126
+                       C 34 138, 42 158, 36 184
+                       C 54 170, 74 174, 84 192
+                       C 98 178, 114 184, 122 204
+                       L 148 186 Z"
+                    fill="url(#wing-membrane-grad)"
+                    stroke="url(#wing-rim-grad)"
+                    stroke-width="4.5"
+                    stroke-linejoin="round" />
+              <!-- Wing finger ribs -->
+              <path d="M 136 140 C 102 126, 66 138, 37 180" fill="none" stroke="#c8b6ff" stroke-width="2.4" stroke-linecap="round" opacity="0.72" />
+              <path d="M 138 148 C 114 144, 96 158, 84 189" fill="none" stroke="#c8b6ff" stroke-width="2.2" stroke-linecap="round" opacity="0.65" />
+              <!-- Tiny sparkles inside left wing -->
+              <path class="wing-sparkle s1" d="M 62 138 L 64 144 L 70 146 L 64 148 L 62 154 L 60 148 L 54 146 L 60 144 Z" fill="#ffffff" opacity="0.9" />
+              <path class="wing-sparkle s2" d="M 96 154 L 97.3 158 L 101.3 159.3 L 97.3 160.6 L 96 164.6 L 94.7 160.6 L 90.7 159.3 L 94.7 158 Z" fill="#f2eaff" opacity="0.8" />
+              <circle cx="48" cy="158" r="1.8" fill="#ffffff" opacity="0.75" />
+            </g>
+
+            <!-- Right Bat Wing -->
+            <g class="bat-wing wing-right">
+              <path d="M 454 136
+                       C 488 104, 534 98, 568 126
+                       C 550 138, 542 158, 548 184
+                       C 530 170, 512 174, 502 192
+                       C 488 178, 474 184, 466 204
+                       L 450 186 Z"
+                    fill="url(#wing-membrane-grad)"
+                    stroke="url(#wing-rim-grad)"
+                    stroke-width="4.5"
+                    stroke-linejoin="round" />
+              <!-- Wing finger ribs -->
+              <path d="M 462 140 C 492 126, 522 138, 547 180" fill="none" stroke="#c8b6ff" stroke-width="2.4" stroke-linecap="round" opacity="0.72" />
+              <path d="M 460 148 C 482 144, 496 158, 502 189" fill="none" stroke="#c8b6ff" stroke-width="2.2" stroke-linecap="round" opacity="0.65" />
+              <!-- Tiny sparkles inside right wing -->
+              <path class="wing-sparkle s2" d="M 522 138 L 524 144 L 530 146 L 524 148 L 522 154 L 520 148 L 514 146 L 520 144 Z" fill="#ffffff" opacity="0.9" />
+              <path class="wing-sparkle s1" d="M 490 154 L 491.3 158 L 495.3 159.3 L 491.3 160.6 L 490 164.6 L 488.7 160.6 L 484.7 159.3 L 488.7 158 Z" fill="#f2eaff" opacity="0.8" />
+              <circle cx="534" cy="158" r="1.8" fill="#ffffff" opacity="0.75" />
+            </g>
+          </g>
+
+          <!-- 2. CURLED CAT TAIL (Lower-Left) + DECK COUPLER TAB (Mid-Right) -->
+          <g filter="url(#cat-drop-shadow)">
+            <!-- Plump curled Pusheen tail -->
+            <path id="cat-tail"
+                  d="M 96 352
+                     C 66 352, 54 326, 54 294
+                     C 54 272, 38 258, 24 264
+                     C 10 270, 8 294, 14 324
+                     C 22 368, 52 404, 102 410 Z"
+                  fill="url(#cat-body-grad)"
+                  stroke="url(#cat-rim-stroke)"
+                  stroke-width="3" />
+            <!-- Tail gloss highlight -->
+            <path d="M 22 273 C 34 268, 44 278, 45 298 C 46 322, 56 346, 78 356"
+                  fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.82" filter="url(#crisp-gloss-blur)" />
+
+            <!-- Right-Side Deck Coupler Tab (Interactive click handle too!) -->
+            <g id="coupler-tab" class="coupler-tab" role="button" tabindex="0" aria-label="Toggle Playlist Deck">
+              <title>Toggle Slide-Out Playlist Deck</title>
+              <path d="M 512 242
+                       L 538 242
+                       C 551 242, 558 251, 558 264
+                       L 558 314
+                       C 558 327, 551 336, 538 336
+                       L 512 336 Z"
+                    fill="url(#cat-body-grad)"
+                    stroke="url(#cat-rim-stroke)"
+                    stroke-width="2.8" />
+              <path d="M 522 248 L 538 248 C 546 248, 550 253, 550 262"
+                    fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+              <!-- Arrow inside tab -->
+              <g id="coupler-arrow" transform="translate(539, 289)">
+                <path d="M -4 -9 L 6 0 L -4 9 Z" fill="#2e214d" stroke="#2e214d" stroke-width="2.2" stroke-linejoin="round" />
+              </g>
+            </g>
+          </g>
+
+          <!-- 3. MAIN SCULPTED CAT BODY -->
+          <g id="cat-main-shell" filter="url(#cat-drop-shadow)">
+            <!-- Base Plastic / Bubble Body -->
+            <path id="cat-silhouette-path"
+                  class="drag-handle-zone"
+                  d="M 300 94
+                     C 272 93, 250 97, 236 82
+                     C 218 60, 202 46, 186 48
+                     C 168 50, 152 78, 142 114
+                     C 106 148, 78 212, 76 296
+                     C 74 374, 98 424, 150 442
+                     C 154 464, 170 474, 188 474
+                     C 206 474, 218 462, 224 448
+                     C 262 451, 338 451, 376 448
+                     C 382 462, 394 474, 412 474
+                     C 430 474, 446 464, 450 442
+                     C 502 424, 526 374, 524 296
+                     C 522 212, 494 148, 458 114
+                     C 448 78, 432 50, 414 48
+                     C 398 46, 382 60, 364 82
+                     C 350 97, 328 93, 300 94 Z"
+                  fill="url(#cat-body-grad)"
+                  stroke="url(#cat-rim-stroke)"
+                  stroke-width="3.2" />
+
+            <!-- Clipped Internal Iridescence & Molded Gloss Reflections -->
+            <g clip-path="url(#cat-body-clip)" pointer-events="none">
+              <rect x="65" y="40" width="470" height="445" fill="url(#cat-iridescent-sheen)" />
+
+              <!-- Bottom lavender-periwinkle plastic bounce shadow -->
+              <path d="M 80 398 C 140 456, 460 456, 520 398 L 530 485 L 70 485 Z"
+                    fill="#aeb9ea" opacity="0.28" filter="url(#soft-gloss-blur)" />
+
+              <!-- Forehead & Crown Bright Glossy Specular Arc -->
+              <ellipse cx="300" cy="108" rx="92" ry="16" fill="#ffffff" opacity="0.72" filter="url(#soft-gloss-blur)" />
+              <path d="M 232 98 C 266 91, 334 91, 368 98" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" opacity="0.9" filter="url(#crisp-gloss-blur)" />
+
+              <!-- Left Ear & Cheek Molded Plastic Gloss Ribbon -->
+              <path d="M 185 57 C 170 62, 156 88, 148 118 C 114 154, 92 214, 90 284"
+                    fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.78" filter="url(#crisp-gloss-blur)" />
+
+              <!-- Right Ear & Cheek Molded Plastic Gloss Ribbon -->
+              <path d="M 415 57 C 430 62, 444 88, 452 118 C 486 154, 508 214, 510 284"
+                    fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.68" filter="url(#crisp-gloss-blur)" />
+
+              <!-- Cute Glossy Highlights on Both Bottom Paws -->
+              <ellipse cx="186" cy="458" rx="19" ry="8" fill="#ffffff" opacity="0.68" filter="url(#crisp-gloss-blur)" />
+              <ellipse cx="414" cy="458" rx="19" ry="8" fill="#ffffff" opacity="0.68" filter="url(#crisp-gloss-blur)" />
+            </g>
+
+            <!-- Pink Inner Ears -->
+            <g pointer-events="none">
+              <!-- Left Inner Ear -->
+              <path d="M 162 112 C 168 88, 178 68, 188 66 C 198 65, 212 80, 224 100 C 204 102, 182 106, 162 112 Z"
+                    fill="url(#ear-pink-grad)" stroke="#ffffff" stroke-width="2" stroke-opacity="0.7" />
+              <path d="M 172 102 C 177 86, 183 75, 189 74"
+                    fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.7" />
+
+              <!-- Right Inner Ear -->
+              <path d="M 438 112 C 432 88, 422 68, 412 66 C 402 65, 388 80, 376 100 C 396 102, 418 106, 438 112 Z"
+                    fill="url(#ear-pink-grad)" stroke="#ffffff" stroke-width="2" stroke-opacity="0.7" />
+              <path d="M 428 102 C 423 86, 417 75, 411 74"
+                    fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.7" />
+            </g>
+
+            <!-- Recessed Outer Rim for Belly Bubble Screen -->
+            <rect x="111" y="177" width="378" height="198" rx="56" ry="56"
+                  fill="url(#screen-bezel-grad)" stroke="#ffffff" stroke-width="2.2" pointer-events="none" />
+
+            <!-- Cute Face: Cheek Blushes + Whiskers + Eyes + Interactive Nose (:3) -->
+            <g id="cat-face-group">
+              <!-- Soft rosy cheek blushes (intensify when hovering the nose!) -->
+              <ellipse class="cheek-blush" cx="206" cy="154" rx="18" ry="9.5" fill="#ff8ec0" opacity="0.24" filter="url(#crisp-gloss-blur)" pointer-events="none" />
+              <ellipse class="cheek-blush" cx="394" cy="154" rx="18" ry="9.5" fill="#ff8ec0" opacity="0.24" filter="url(#crisp-gloss-blur)" pointer-events="none" />
+
+              <!-- Left & Right Whiskers -->
+              <g stroke="#2d214d" stroke-width="7" stroke-linecap="round" pointer-events="none">
+                <line x1="131" y1="137" x2="160" y2="141" />
+                <line x1="128" y1="157" x2="158" y2="153" />
+                <line x1="469" y1="137" x2="440" y2="141" />
+                <line x1="472" y1="157" x2="442" y2="153" />
+              </g>
+
+              <!-- Eyes (Normal + Happy Squint on Nose Boop) -->
+              <g id="cat-eyes-open" pointer-events="none">
+                <g transform="translate(238, 141) rotate(8)">
+                  <ellipse class="cat-eye-oval" cx="0" cy="0" rx="10.8" ry="14.8" fill="#2d214d" />
+                  <circle cx="-3.2" cy="-5.2" r="3.1" fill="#ffffff" opacity="0.88" />
+                  <circle cx="3.2" cy="4.8" r="1.5" fill="#a898dc" opacity="0.55" />
+                </g>
+                <g transform="translate(362, 141) rotate(-8)">
+                  <ellipse class="cat-eye-oval" cx="0" cy="0" rx="10.8" ry="14.8" fill="#2d214d" />
+                  <circle cx="-3.2" cy="-5.2" r="3.1" fill="#ffffff" opacity="0.88" />
+                  <circle cx="3.2" cy="4.8" r="1.5" fill="#a898dc" opacity="0.55" />
+                </g>
+              </g>
+
+              <g id="cat-eyes-happy" class="hidden" stroke="#2d214d" stroke-width="6.2" stroke-linecap="round" fill="none" pointer-events="none">
+                <path d="M 225 144 Q 238 128 251 144" />
+                <path d="M 349 144 Q 362 128 375 144" />
+              </g>
+
+              <!-- INTERACTIVE CAT NOSE / MOUTH (:3) — Toggles Slide-Out Playlist Deck! -->
+              <g id="cat-nose-btn" role="button" tabindex="0" aria-label="Click cat's nose to open or close playlist deck" aria-expanded="true">
+                <title>Boop the cat's nose to slide playlist deck out / in!</title>
+                <!-- Generous invisible hit area around nose -->
+                <ellipse cx="300" cy="142" rx="34" ry="23" fill="transparent" />
+                <!-- Subtle hover halo behind nose -->
+                <ellipse class="nose-hover-glow" cx="300" cy="143" rx="26" ry="15" fill="#ff99cc" opacity="0" filter="url(#crisp-gloss-blur)" />
+                <!-- Cute ':3' / 'ω' nose & mouth -->
+                <g class="nose-glyph">
+                  <ellipse cx="300" cy="134.5" rx="4.6" ry="3.2" fill="#2d214d" />
+                  <path d="M 280 138.5 C 280 151.5, 299.5 151.5, 300 137.5 C 300.5 151.5, 320 151.5, 320 138.5"
+                        fill="none" stroke="#2d214d" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- 4. FLOATING GOLDEN HALO (Above Crown) -->
+          <g id="halo-group" filter="url(#halo-glow)" pointer-events="none">
+            <g transform="translate(300, 34) rotate(-4)">
+              <!-- Warm subtle shadow cast onto crown -->
+              <ellipse cx="0" cy="48" rx="46" ry="7" fill="#c79528" opacity="0.18" filter="url(#soft-gloss-blur)" />
+              <!-- 3D Golden Ring Torus (Even-Odd Donut) -->
+              <path fill-rule="evenodd"
+                    d="M -66 0 A 66 20 0 1 0 66 0 A 66 20 0 1 0 -66 0 Z
+                       M -41 1.5 A 41 9.5 0 1 1 41 1.5 A 41 9.5 0 1 1 -41 1.5 Z"
+                    fill="url(#halo-gold-grad)"
+                    stroke="url(#halo-inner-rim)"
+                    stroke-width="1.6" />
+              <!-- Bright Candy-Gold Top Specular Highlight -->
+              <path d="M -54 -5 A 56 15 0 0 1 46 -8"
+                    fill="none" stroke="#ffffeb" stroke-width="3.6" stroke-linecap="round" opacity="0.92" />
+              <path d="M -42 10 A 54 14 0 0 0 48 8"
+                    fill="none" stroke="#fff2a6" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+            </g>
+          </g>
+        </svg>
+
+        <!-- Nose Boop Tooltip Pill -->
+        <div id="nose-tooltip" aria-hidden="true">Boop nose for Playlist</div>
+
+        <!-- ================= BELLY CONVEX GLASS SCREEN ================= -->
+        <section id="belly-screen" aria-label="Now Playing Display">
+          <!-- Iridescent Frutiger Aero Glass Backdrop -->
+          <div class="screen-prism-bg"></div>
+
+          <!-- Full-Bleed Liquid Aero Visualizer Canvas (clipped naturally to curved glass screen!) -->
+          <canvas id="visualizer-canvas" width="366" height="186"></canvas>
+
+          <!-- Top Metadata & Folder Scope Strip -->
+          <div class="screen-top-bar">
+            <div class="screen-folder-pill" id="screen-folder-badge" title="Active Folder Scope (Recursive)">
+              <svg class="svg-folder-mini" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                <path d="M1.6 4.2A1.5 1.5 0 0 1 3.1 2.7h3l1.4 1.5h5.4a1.5 1.5 0 0 1 1.5 1.5v6a1.6 1.6 0 0 1-1.6 1.6H3.2a1.6 1.6 0 0 1-1.6-1.6V4.2Z" fill="currentColor"/>
+              </svg>
+              <span id="screen-folder-text">Aero Sanctuary</span>
+              <span id="screen-recursive-tag" class="rec-mini-badge">+Sub</span>
+            </div>
+            <div class="screen-status-pills">
+              <span id="room-badge" class="status-chip room-chip hidden" title="Other Room Acoustics Active">
+                <svg viewBox="0 0 14 14" width="9.5" height="9.5" aria-hidden="true">
+                  <path d="M2.5 1.8h5.8v10.4H2.5V1.8Z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                  <path d="M2.5 1.8 6.8 3v8.2l-4.3 1V1.8Z" fill="currentColor"/>
+                  <path d="M9.8 5a2.6 2.6 0 0 1 0 4M11.5 3.6a4.5 4.5 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                <span id="room-badge-text">Doorway</span>
+              </span>
+              <span id="speed-badge" class="status-chip hidden">1.0×</span>
+              <span id="track-index-badge" class="status-chip">1 / 7</span>
+            </div>
+          </div>
+
+          <!-- Center Toggleable Viewport: Mode A (Visualizer) & Mode B (Cover Art) -->
+          <div id="screen-stage" title="Click screen or paw print to switch Visualizer / Cover Art">
+            <!-- VIEW A: Frutiger Aero Visualizer + Floating Track Readout -->
+            <div id="view-visualizer" class="screen-view active">
+              <div class="vis-track-overlay">
+                <div class="marquee-wrap" id="vis-title-wrap">
+                  <div class="track-main-title" id="vis-track-title">Halo Drift</div>
+                </div>
+                <div class="track-sub-meta" id="vis-track-meta">Angel Cat Collective • Aero Sanctuary</div>
+                <div id="vis-rating-bar" class="screen-rating-row" role="group" aria-label="Rate current song (1 to 5 stars)"></div>
+              </div>
+            </div>
+
+            <!-- VIEW B: Embedded MP3 Album Cover Art + Detailed Metadata -->
+            <div id="view-cover" class="screen-view">
+              <div class="cover-jewel-case">
+                <img id="cover-art-img" alt="Album Cover Art" src="icon.png" />
+                <div class="cover-gloss-arc"></div>
+              </div>
+              <div class="cover-info-col">
+                <div class="cover-title" id="cover-track-title">Halo Drift</div>
+                <div class="cover-artist" id="cover-track-artist">Angel Cat Collective</div>
+                <div class="cover-meta-row">
+                  <div class="cover-path">
+                    <svg class="svg-folder-mini" viewBox="0 0 16 16" width="10" height="10" aria-hidden="true">
+                      <path d="M1.6 4.2A1.5 1.5 0 0 1 3.1 2.7h3l1.4 1.5h5.4a1.5 1.5 0 0 1 1.5 1.5v6a1.6 1.6 0 0 1-1.6 1.6H3.2a1.6 1.6 0 0 1-1.6-1.6V4.2Z" fill="currentColor"/>
+                    </svg>
+                    <span id="cover-track-path">Root Folder</span>
+                  </div>
+                </div>
+                <div id="cover-rating-bar" class="screen-rating-row" role="group" aria-label="Rate current song (1 to 5 stars)"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Aero Bubble Scrubber / Seek Bar -->
+          <div class="screen-seek-row">
+            <span id="time-current" class="time-readout">0:00</span>
+            <div class="aero-seek-wrap">
+              <input id="seek-slider" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek position" />
+              <div class="seek-fill" id="seek-fill"></div>
+            </div>
+            <span id="time-total" class="time-readout" title="Click to toggle remaining time">0:00</span>
+          </div>
+
+          <!-- Iconic Bottom-Right Translucent Paw Print Button (Switches Screen Mode) -->
+          <button id="paw-mode-btn" type="button" title="Switch between Aero Visualizer & Album Art">
+            <svg viewBox="0 0 36 36" width="28" height="28">
+              <ellipse cx="18" cy="23.5" rx="7.6" ry="6.2" fill="currentColor" />
+              <ellipse cx="9.2" cy="15.5" rx="3.1" ry="4.1" transform="rotate(-18 9.2 15.5)" fill="currentColor" />
+              <ellipse cx="14.8" cy="11.2" rx="3.1" ry="4.3" transform="rotate(-6 14.8 11.2)" fill="currentColor" />
+              <ellipse cx="21.4" cy="11.2" rx="3.1" ry="4.3" transform="rotate(6 21.4 11.2)" fill="currentColor" />
+              <ellipse cx="27" cy="15.5" rx="3.1" ry="4.1" transform="rotate(18 27 15.5)" fill="currentColor" />
+            </svg>
+          </button>
+
+          <!-- Top-Left Curved Glass Specular Reflection Overlay -->
+          <div class="screen-convex-gloss" aria-hidden="true"></div>
+        </section>
+
+        <!-- ================= BOTTOM TRANSPORT & VOLUME CONTROLS ================= -->
+        <section id="transport-bar" aria-label="Playback Controls">
+          <!-- Left Volume Control -->
+          <div class="volume-cluster">
+            <button id="btn-mute" class="icon-bare-btn" type="button" title="Mute / Unmute">
+              <svg id="vol-icon-svg" viewBox="0 0 24 24" width="18" height="18">
+                <path d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4a1.2 1.2 0 0 1-1.2-1.2v-3.2A1.2 1.2 0 0 1 4 9.2Z" fill="currentColor" />
+                <path id="vol-wave-1" d="M15.4 8.8a4.8 4.8 0 0 1 0 6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                <path id="vol-wave-2" d="M18.2 6.3a8.2 8.2 0 0 1 0 11.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+            </button>
+            <div class="vol-slider-wrap" title="Volume (scroll or drag)">
+              <input id="volume-slider" type="range" min="0" max="100" value="82" aria-label="Volume" />
+              <div class="vol-fill" id="vol-fill"></div>
+            </div>
+          </div>
+
+          <!-- 7 Pillowy Glossy Capsule Buttons (shrunk cleanly to fit all 7 inside cat shell!) -->
+          <div class="capsule-buttons">
+            <button id="btn-prev" class="aero-pill-btn" type="button" title="Previous Track / Restart (Shift+Left)">
+              <svg viewBox="0 0 24 24" width="14" height="14">
+                <path d="M12.2 6.8v10.4L4.4 12l7.8-5.2Zm7.8 0v10.4L12.2 12 20 6.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <button id="btn-play" class="aero-pill-btn" type="button" title="Play (Space)">
+              <svg viewBox="0 0 24 24" width="14" height="14">
+                <path d="M7.5 5.8 18.2 12 7.5 18.2V5.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <button id="btn-pause" class="aero-pill-btn" type="button" title="Pause (Space)">
+              <svg viewBox="0 0 24 24" width="14" height="14">
+                <rect x="6.8" y="5.8" width="3.8" height="12.4" rx="1.6" fill="currentColor" />
+                <rect x="13.4" y="5.8" width="3.8" height="12.4" rx="1.6" fill="currentColor" />
+              </svg>
+            </button>
+
+            <button id="btn-stop" class="aero-pill-btn" type="button" title="Stop">
+              <svg viewBox="0 0 24 24" width="14" height="14">
+                <rect x="6.6" y="6.6" width="10.8" height="10.8" rx="2.3" fill="currentColor" />
+              </svg>
+            </button>
+
+            <button id="btn-next" class="aero-pill-btn" type="button" title="Next Track (Shift+Right)">
+              <svg viewBox="0 0 24 24" width="14" height="14">
+                <path d="M4 6.8 11.8 12 4 17.2V6.8Zm7.8 0L19.6 12l-7.8 5.2V6.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <button id="btn-turtle" class="aero-pill-btn" type="button" title="Turtle Speed Mode (1.0× / 0.85× / 0.70× / 1.15×)">
+              <svg viewBox="0 0 28 22" width="16" height="13.5">
+                <path d="M6.2 13.8C6.2 8.8 10 5.6 14.8 5.6c4.7 0 8.3 3.2 8.3 8.2H6.2Z" fill="currentColor" />
+                <circle cx="24.2" cy="12.2" r="2.5" fill="currentColor" />
+                <path d="M4.2 13.6 6.8 12.8 6.4 14.6Z" fill="currentColor" />
+                <rect x="8.2" y="14.2" width="2.8" height="3.4" rx="1.2" fill="currentColor" />
+                <rect x="17.8" y="14.2" width="2.8" height="3.4" rx="1.2" fill="currentColor" />
+                <circle cx="12.2" cy="9.8" r="1.15" fill="var(--turtle-spot, #eef2ff)" />
+                <circle cx="16.4" cy="9.5" r="1.15" fill="var(--turtle-spot, #eef2ff)" />
+                <circle cx="14.4" cy="12" r="1.1" fill="var(--turtle-spot, #eef2ff)" />
+              </svg>
+            </button>
+
+            <button id="btn-other-room" class="aero-pill-btn" type="button" data-level="0" title="Other Room Acoustics: Off (Click or press R to cycle: Doorway → Closed Door → Through Wall)">
+              <svg viewBox="0 0 24 24" width="15" height="15">
+                <!-- Open Doorframe + Ajar Door Leaf + Sound Waves Drifting Through Doorway -->
+                <path d="M4.2 3.8h9.2a1.2 1.2 0 0 1 1.2 1.2v14a.8.8 0 0 1-.8.8H4.2a.8.8 0 0 1-.8-.8V4.6a.8.8 0 0 1 .8-.8Z"
+                      fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M4.2 4.2 10.6 6v12.4l-6.4 1.2V4.2Z" fill="currentColor" />
+                <circle cx="8.7" cy="12.3" r="0.95" fill="var(--door-knob, #eef2ff)" />
+                <path d="M16.9 9.1a4.2 4.2 0 0 1 0 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M19.7 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ================= SLIDE-OUT RIGHT-HAND PLAYLIST DECK (SLIDES FROM BEHIND CAT) ================= -->
+      <div id="deck-slot">
+        <aside id="playlist-deck" class="interactive-surface" aria-label="Folder Playlist Deck">
+          <div class="deck-glass-sheen" aria-hidden="true"></div>
+
+          <!-- Top Deck Toolbar (Folder, Shuffle, Repeat, Add, Close) -->
+          <header class="deck-toolbar">
+            <div class="deck-tools-left">
+              <button id="btn-open-folder" class="deck-tool-btn" type="button" title="Open Music Folder (Recursively includes all subfolders)">
+                <svg viewBox="0 0 24 24" width="19" height="19">
+                  <path d="M3.2 6.8A2.2 2.2 0 0 1 5.4 4.6h4.2l2.1 2.2h6.9a2.2 2.2 0 0 1 2.2 2.2v8.2a2.4 2.4 0 0 1-2.4 2.4H5.6a2.4 2.4 0 0 1-2.4-2.4V6.8Z" fill="currentColor" />
+                </svg>
+              </button>
+
+              <button id="btn-add-folder" class="deck-tool-btn deck-tool-small" type="button" title="Add another folder into current library">
+                <svg viewBox="0 0 20 20" width="15" height="15">
+                  <path d="M10 4.2v11.6M4.2 10h11.6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                </svg>
+              </button>
+
+              <button id="btn-shuffle" class="deck-tool-btn" type="button" aria-pressed="false" title="Shuffle Folder Playlist">
+                <svg viewBox="0 0 24 24" width="19" height="19">
+                  <path d="M16.5 5.5h3.8v3.8M4.2 7.2h3.4c2.4 0 3.8 2.2 5.4 4.8 1.6 2.6 3 4.8 5.4 4.8h1.8M16.5 18.5h3.8v-3.8M4.2 16.8h3.4c1.3 0 2.3-.7 3.2-1.8M14.2 9c.9-1.1 1.9-1.8 3.3-1.8h2.6"
+                        fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <button id="btn-repeat" class="deck-tool-btn" type="button" data-mode="all" title="Repeat Mode: Repeat Folder">
+                <svg viewBox="0 0 24 24" width="19" height="19">
+                  <path d="M17.2 4.5 20.2 7.5 17.2 10.5M4.5 11.2V9.8A2.3 2.3 0 0 1 6.8 7.5h13M6.8 19.5 3.8 16.5 6.8 13.5M19.5 12.8v1.4a2.3 2.3 0 0 1-2.3 2.3h-13"
+                        fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span id="repeat-one-dot" class="repeat-badge hidden">1</span>
+              </button>
+
+              <button id="btn-sort-menu" class="deck-sort-pill" type="button" title="Sort Playlist (Folder / Rating / Title) & Filter by Stars">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  <path d="M8 1.5 9.9 5.5l4.4.6-3.2 3.1.8 4.3L8 11.4l-3.9 2.1.8-4.3L1.7 6.1l4.4-.6L8 1.5Z" fill="currentColor"/>
+                </svg>
+                <span id="sort-mode-label">Sort: Folder</span>
+                <svg class="tree-caret" viewBox="0 0 10 10" width="8" height="8" aria-hidden="true">
+                  <path d="M1.8 3.2 5 6.8 8.2 3.2Z" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="deck-tools-right">
+              <button id="btn-demo-reset" class="deck-mini-pill hidden" type="button" title="Reload built-in Aero Sanctuary sample folder">
+                Demo
+              </button>
+              <button id="btn-close-deck" class="deck-tool-btn deck-close-btn" type="button" title="Retract Playlist Deck (or boop cat's nose)">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                  <path d="M6.4 6.4 17.6 17.6M17.6 6.4 6.4 17.6" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Folder Hierarchy Navigation & Recursive Subfolder Control -->
+          <div class="folder-nav-strip">
+            <button id="btn-folder-tree" class="folder-tree-trigger" type="button" title="Browse folder levels — selecting higher folders recursively includes subfolders">
+              <svg class="svg-folder-mini" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                <path d="M1.5 4.2A1.5 1.5 0 0 1 3 2.7h3.1l1.4 1.5h5.5a1.5 1.5 0 0 1 1.5 1.5v6a1.6 1.6 0 0 1-1.6 1.6H3.1a1.6 1.6 0 0 1-1.6-1.6V4.2Z" fill="currentColor"/>
+              </svg>
+              <span id="active-folder-label" class="tree-label">Aero Sanctuary</span>
+              <span id="active-folder-count" class="tree-count">7</span>
+              <svg class="tree-caret" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true">
+                <path d="M1.8 3.2 5 6.8 8.2 3.2Z" fill="currentColor"/>
+              </svg>
+            </button>
+
+            <button id="btn-recursive-toggle" class="recursive-pill active" type="button" aria-pressed="true" title="Recursive Inclusion: Include MP3s from all nested subfolders under the selected folder">
+              <svg class="rec-check" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                <path d="M2 6.2 4.8 9 10.2 3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Subfolders</span>
+            </button>
+          </div>
+
+          <!-- Breadcrumb Trail when inside nested subfolders (click higher level to include all children recursively!) -->
+          <div id="folder-breadcrumbs" class="folder-breadcrumbs" aria-label="Folder hierarchy levels"></div>
+
+          <!-- Collapsible Folder Hierarchy Popover inside Deck -->
+          <div id="folder-tree-popover" class="folder-tree-popover hidden" role="listbox" aria-label="Folder Tree"></div>
+
+          <!-- Sort & Star Rating Filter Popover -->
+          <div id="sort-popover" class="sort-popover hidden" role="menu" aria-label="Sort and Rating Filter">
+            <div class="popover-section-label">Sort Order</div>
+            <button type="button" class="sort-opt-btn selected" data-sort="folder">
+              <span>Folder Order (Default)</span>
+              <span class="sort-opt-hint">A–Z Tree</span>
+            </button>
+            <button type="button" class="sort-opt-btn" data-sort="rating-desc">
+              <span>Rating: High → Low</span>
+              <span class="sort-opt-hint gold-hint">5★ → 0★</span>
+            </button>
+            <button type="button" class="sort-opt-btn" data-sort="rating-asc">
+              <span>Rating: Low → High</span>
+              <span class="sort-opt-hint">0★ → 5★</span>
+            </button>
+            <button type="button" class="sort-opt-btn" data-sort="title-asc">
+              <span>Track Title (A → Z)</span>
+              <span class="sort-opt-hint">A–Z</span>
+            </button>
+
+            <div class="popover-divider"></div>
+            <div class="popover-section-label">Filter by Minimum Rating</div>
+            <div class="min-rating-pills" id="min-rating-pills">
+              <button type="button" class="min-star-pill active" data-min-stars="0">All</button>
+              <button type="button" class="min-star-pill" data-min-stars="1">1★+</button>
+              <button type="button" class="min-star-pill" data-min-stars="3">3★+</button>
+              <button type="button" class="min-star-pill" data-min-stars="4">4★+</button>
+              <button type="button" class="min-star-pill" data-min-stars="5">5★</button>
+            </div>
+          </div>
+
+          <!-- Lined Musical-Note Track List (Matching reference illustration!) -->
+          <div class="playlist-scroll-area" id="playlist-scroll">
+            <ul id="track-list" class="track-list" role="listbox" aria-label="Tracks in selected folder"></ul>
+          </div>
+
+          <!-- Drop hint footer + decorative Aero grip -->
+          <footer class="deck-footer">
+            <span id="deck-footer-hint">Drop any MP3 folder here • Recursive tree active</span>
+            <div class="deck-grip" aria-hidden="true"></div>
+          </footer>
+        </aside>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Drag & Drop Glass Overlay -->
+  <div id="drop-overlay" class="hidden" aria-hidden="true">
+    <div class="drop-card">
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24" width="42" height="42">
+          <path d="M3 6.8A2.2 2.2 0 0 1 5.2 4.6h4.4l2.1 2.2h7.1a2.2 2.2 0 0 1 2.2 2.2v8.2a2.4 2.4 0 0 1-2.4 2.4H5.4A2.4 2.4 0 0 1 3 17.2V6.8Z" fill="#3a8ef6"/>
+        </svg>
+      </div>
+      <div class="drop-title">Drop Music Folder or MP3s</div>
+      <div class="drop-sub">All nested subfolders will be scanned recursively</div>
+    </div>
+  </div>
+
+  <!-- Windows Native Desktop Guide Modal (Preview Mode Only) -->
+  <div id="win-guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-guide-title">
+    <div class="aero-modal">
+      <div class="modal-header">
+        <h2 id="win-guide-title">Running AeroCat Natively on Windows</h2>
+        <button id="btn-close-guide" class="deck-tool-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>This workspace includes the complete <strong>Windows Frameless Transparent Electron App</strong> alongside this live preview:</p>
+        <ol>
+          <li>Download <code>aero-cat-player-windows.zip</code> from the workspace (or grab the <code>aero-cat-player/</code> folder) and unzip it on Windows.</li>
+          <li>Double-click <strong><code>run-windows.bat</code></strong> to launch the cat directly on your Windows desktop with true alpha transparency &amp; click-through edges!</li>
+          <li>Want a standalone single-file <code>.exe</code>? Double-click <strong><code>build-windows-exe.bat</code></strong> to build <code>release/AeroCat-MP3-Player-Portable.exe</code>.</li>
+        </ol>
+        <div class="modal-tips">
+          <strong>Tips &amp; Controls:</strong>
+          <ul>
+            <li><strong>Boop the cat's nose (<code>:3</code>)</strong> or click the side tab to slide the playlist deck out and in.</li>
+            <li><strong>Click 📁</strong> (or drag &amp; drop any folder from File Explorer) to load MP3s—selecting any higher-level folder recursively includes all nested subfolders!</li>
+            <li><strong>Click the screen or paw print (🐾)</strong> to switch between the Frutiger Aero Visualizer and embedded ID3 Cover Art.</li>
+            <li><strong>Click the Turtle button (🐢)</strong> to cycle dreamy slowed / upbeat playback speeds.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Browser Directory Inputs (for Live Preview / Browser mode recursive folder picking) -->
+  <input id="dir-picker-replace" type="file" webkitdirectory directory multiple class="sr-only" />
+  <input id="dir-picker-append" type="file" webkitdirectory directory multiple class="sr-only" />
+
+  <!-- Core HTML5 Audio Element -->
+  <audio id="audio-el" preload="auto"></audio>
+
+  <script src="cat-player.js"></script>
+</body>
+</html>

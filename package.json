@@ -1,0 +1,40 @@
+{
+  "name": "aero-cat-mp3-player",
+  "version": "1.1.0",
+  "description": "Frutiger Aero & iMac Bubble Pusheen-style Angel/Bat Cat MP3 Player for Windows with recursive folder playlists & ratings",
+  "main": "electron/main.js",
+  "author": "Aero Cat Audio",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "preview": "node server.js",
+    "pack:win": "electron-builder --win portable",
+    "pack:win:nosign": "electron-builder --win portable --config.win.signAndEditExecutable=false",
+    "installer:win": "electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "com.aerocat.mp3player",
+    "productName": "AeroCat MP3 Player",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "app/icon.ico"
+    },
+    "portable": {
+      "artifactName": "AeroCat-MP3-Player-Portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
