@@ -1,6 +1,6 @@
 # AeroCat MP3 Player (Windows Desktop + Live Web App)
 
-A **Frutiger Aero & colorful Apple iMac bubble-inspired MP3 player** for Windows, sculpted in the silhouette of a chubby Pusheen-like cartoon cat with a floating golden halo and sparkly bat wings.
+A **Frutiger Aero & colorful Apple iMac bubble-inspired MP3 player** for Windows, sculpted in the silhouette of a chubby catbat (aka a "hushbat" in the Liliverse) with a floating golden halo and sparkly bat wings.
 
 
 ![Aero Cat Player Preview](aero-cat-player-preview.png)
